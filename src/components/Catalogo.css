@@ -1,0 +1,38 @@
+
+.producto-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: transform 0.3s;
+}
+
+.producto-card:hover {
+    transform: translateY(-6px);
+}
+
+.producto-visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 200px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.producto-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 10px;
+}
+
+.producto-tipo {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #ff6a1a;
+    color: #fff;
+    border-radius: 30px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
