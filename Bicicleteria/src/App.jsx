@@ -6,6 +6,9 @@ import Dashboard from "./pages/admin/Dashboard";
 import ClienteDashboard from "./pages/cliente/ClienteDashboard";
 import EmpleadoDashboard from "./pages/empleado/EmpleadoDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Login from "./components/Login";
+import Registro from "./components/Registro";
+import RestablecerPassword from "./pages/RestablecerPassword";
 
 function leerSesion() {
   try {
@@ -22,21 +25,19 @@ function App() {
   const navigate = useNavigate();
 
   const iniciarSesion = (rol, id, token) => {
-    if (!token || !["admin", "cliente", "empleado"].includes(rol) || id == null) return;
-
     const nuevaSesion = { rol, id, token };
 
     sessionStorage.setItem("sesionBici", JSON.stringify(nuevaSesion));
     setSesion(nuevaSesion);
 
-    const rutasPorRol = {
-      admin: "/admin",
-      cliente: "/cliente",
-      empleado: "/empleado"
-    };
-
-    navigate(rutasPorRol[rol]);
-  };
+    if (rol === "admin") {
+        navigate("/admin");
+    } else if (rol === "cliente") {
+        navigate("/");
+    } else if (rol === "empleado") {
+        navigate("/empleado");
+    }
+};
 
   const cerrarSesion = () => {
     setSesion(null);
@@ -65,6 +66,15 @@ function App() {
           <EmpleadoDashboard empleadoId={sesion?.id} onLogout={cerrarSesion} />
         </ProtectedRoute>
       } />
+
+      <Route path="/login" element={<Login onLogin={iniciarSesion} />} />
+      <Route path="/registro" element={<Registro />} />
+
+      {/* Ruta para restablecer la contraseña */}
+      <Route
+        path="/restablecer-password"
+        element={<RestablecerPassword />}
+      />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

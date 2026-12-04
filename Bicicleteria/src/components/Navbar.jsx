@@ -1,6 +1,10 @@
+
+import { useNavigate } from "react-router-dom";
 import './Navbar.css'
 
-function Navbar({ abrirLogin }) {
+function Navbar() {
+    const navigate = useNavigate();
+
     return (
         <nav className="navbar navbar-expand-lg navbar-dark bici-navbar sticky-top">
             <div className="container">
@@ -26,10 +30,11 @@ function Navbar({ abrirLogin }) {
                         <li className="nav-item"><a href="#taller" className="nav-link">Taller</a></li>
                         <li className="nav-item"><a href="#contacto" className="nav-link">Contacto</a></li>
                     </ul>
+
                     <button
                         type="button"
                         className="btn ms-lg-3 btn-ingresar"
-                        onClick={abrirLogin}
+                        onClick={() => navigate("/login")}
                     >
                         Iniciar sesión
                     </button>

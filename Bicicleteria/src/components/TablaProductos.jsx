@@ -1,29 +1,41 @@
+
 import { useState, useEffect } from "react"
 import Swal from "sweetalert2"
 import DataTable from "react-data-table-component"
-import FormularioProducto from "./FormularioProducto"
+import FormularioProducto from "./FormularioProductos"
 import {
-    obtenerProductos,
-    guardarProductos,
-    estadoProducto,
-    formatearPrecio,
-    STOCK_BAJO
-} from "../utils/productosStorage"
+    listarProductosAPI,
+    crearProductoAPI,
+    actualizarProductoAPI,
+    desactivarProductoAPI
+} from "../services/productos.Service"
+import { formatearPrecio, STOCK_BAJO } from "../utils/productosStorage"
 import { opcionesPaginacion } from "../utils/tablaConfig"
 
 const COLOR = "#1b2430"
 
-// esAdmin: crea, edita y elimina productos.
-// Empleado (esAdmin = false): solo puede ajustar las unidades en stock.
 function TablaProductos({ esAdmin = false }) {
-    const [productos, setProductos] = useState(obtenerProductos)
+    const [productos, setProductos] = useState([])
     const [mostrarFormulario, setMostrarFormulario] = useState(false)
     const [productoEditando, setProductoEditando] = useState(null)
     const [busqueda, setBusqueda] = useState("")
+    const [cargando, setCargando] = useState(true)
 
+    // Cargar productos desde el backend
     useEffect(() => {
-        guardarProductos(productos)
-    }, [productos])
+        const cargarProductos = async () => {
+            try {
+                const datos = await listarProductosAPI()
+                setProductos(datos)
+            } catch (error) {
+                Swal.fire("Error", error.message, "error")
+            } finally {
+                setCargando(false)
+            }
+        }
+
+        cargarProductos()
+    }, [])
 
     const abrirFormulario = (producto = null) => {
         setProductoEditando(producto)
@@ -35,88 +47,100 @@ function TablaProductos({ esAdmin = false }) {
         setProductoEditando(null)
     }
 
-    const guardarProducto = (datos) => {
-        if (productoEditando) {
-            setProductos(actuales =>
-                actuales.map(producto =>
-                    producto.id === productoEditando.id ? { ...datos, id: producto.id } : producto
+    // Registrar o actualizar producto
+    const guardarProducto = async (datos) => {
+        try {
+            if (productoEditando) {
+                const productoActualizado = await actualizarProductoAPI(
+                    productoEditando.id_producto,
+                    datos
                 )
-            )
-            Swal.fire({
-                title: "Producto actualizado",
-                icon: "success",
-                timer: 1800,
-                showConfirmButton: false
-            })
-        } else {
-            setProductos(actuales => [
-                ...actuales,
-                { ...datos, id: Math.max(0, ...actuales.map(producto => producto.id)) + 1 }
-            ])
-            Swal.fire({
-                title: "Producto registrado",
-                icon: "success",
-                timer: 1800,
-                showConfirmButton: false
-            })
-        }
 
-        cerrarFormulario()
+                setProductos(actuales =>
+                    actuales.map(producto =>
+                        producto.id_producto === productoEditando.id_producto
+                            ? productoActualizado
+                            : producto
+                    )
+                )
+
+                Swal.fire({
+                    title: "Producto actualizado",
+                    icon: "success",
+                    timer: 1800,
+                    showConfirmButton: false
+                })
+            } else {
+                const nuevoProducto = await crearProductoAPI(datos)
+
+                setProductos(actuales => [nuevoProducto, ...actuales])
+
+                Swal.fire({
+                    title: "Producto registrado",
+                    icon: "success",
+                    timer: 1800,
+                    showConfirmButton: false
+                })
+            }
+
+            cerrarFormulario()
+        } catch (error) {
+            Swal.fire("Error", error.message, "error")
+        }
     }
 
+    // Desactivar producto
     const eliminarProducto = (producto) => {
         Swal.fire({
-            title: "¿Eliminar producto?",
+            title: "¿Desactivar producto?",
             text: `Se quitará «${producto.nombre}» del inventario`,
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Sí, eliminar",
+            confirmButtonText: "Sí, desactivar",
             cancelButtonText: "Cancelar",
             confirmButtonColor: "#dc3545"
-        }).then((resultado) => {
+        }).then(async (resultado) => {
             if (resultado.isConfirmed) {
-                setProductos(actuales => actuales.filter(item => item.id !== producto.id))
-                Swal.fire({
-                    title: "Eliminado",
-                    text: "El producto se eliminó correctamente",
-                    icon: "success",
-                    confirmButtonColor: COLOR
-                })
-            }
-        })
-    }
+                try {
+                    await desactivarProductoAPI(producto.id_producto)
 
-    const ajustarStock = async (producto) => {
-        const resultado = await Swal.fire({
-            title: "Ajustar stock",
-            text: producto.nombre,
-            input: "number",
-            inputValue: producto.stock,
-            inputAttributes: { min: 0, step: 1 },
-            showCancelButton: true,
-            confirmButtonText: "Guardar",
-            cancelButtonText: "Cancelar",
-            confirmButtonColor: COLOR,
-            inputValidator: (valor) => {
-                const numero = Number(valor)
-                if (valor === "" || !Number.isInteger(numero) || numero < 0) {
-                    return "Ingresa un número entero mayor o igual a 0"
+                    setProductos(actuales =>
+                        actuales.filter(item =>
+                            item.id_producto !== producto.id_producto
+                        )
+                    )
+
+                    Swal.fire({
+                        title: "Producto desactivado",
+                        icon: "success",
+                        confirmButtonColor: COLOR
+                    })
+                } catch (error) {
+                    Swal.fire("Error", error.message, "error")
                 }
             }
         })
-
-        if (resultado.isConfirmed) {
-            const nuevoStock = Number(resultado.value)
-            setProductos(actuales =>
-                actuales.map(item => item.id === producto.id ? { ...item, stock: nuevoStock } : item)
-            )
-        }
     }
 
     const columnas = [
-        { name: "ID", selector: fila => fila.id, sortable: true, width: "70px" },
-        { name: "Producto", selector: fila => fila.nombre, sortable: true, grow: 2 },
-        { name: "Tipo", selector: fila => fila.tipo, sortable: true },
+        {
+            name: "ID",
+            selector: fila => fila.id_producto,
+            sortable: true,
+            width: "70px"
+        },
+        {
+            name: "Producto",
+            selector: fila => fila.nombre,
+            sortable: true,
+            grow: 2
+        },
+        {
+            name: "Descripción",
+            selector: fila => fila.descripcion,
+            sortable: true,
+            grow: 2
+        },
         {
             name: "Precio",
             selector: fila => fila.precio,
@@ -128,9 +152,9 @@ function TablaProductos({ esAdmin = false }) {
             selector: fila => fila.stock,
             sortable: true,
             cell: fila => (
-                <span className={fila.stock <= STOCK_BAJO && estadoProducto(fila) !== "Descontinuada" ? "text-danger fw-bold" : ""}>
+                <span className={Number(fila.stock) <= STOCK_BAJO ? "text-danger fw-bold" : ""}>
                     {fila.stock}
-                    {fila.stock > 0 && fila.stock <= STOCK_BAJO && estadoProducto(fila) !== "Descontinuada" && (
+                    {Number(fila.stock) > 0 && Number(fila.stock) <= STOCK_BAJO && (
                         <i className="bi bi-exclamation-triangle ms-1" title="Stock bajo"></i>
                     )}
                 </span>
@@ -138,19 +162,25 @@ function TablaProductos({ esAdmin = false }) {
         },
         {
             name: "Estado",
-            selector: fila => estadoProducto(fila),
+            selector: fila => fila.est_disponibilidad,
             sortable: true,
             cell: fila => {
-                const estado = estadoProducto(fila)
-                const clase = estado === "Disponible" ? "lista" : estado === "Agotada" ? "pendiente" : "cancelada"
-                return <span className={`bk-status ${clase}`}>{estado}</span>
+                const clase = fila.est_disponibilidad === "Disponible"
+                    ? "lista"
+                    : "cancelada"
+
+                return (
+                    <span className={`bk-status ${clase}`}>
+                        {fila.est_disponibilidad}
+                    </span>
+                )
             }
         },
         {
             name: "Acciones",
             cell: fila => (
                 <div className="d-flex gap-2">
-                    {esAdmin ? (
+                    {esAdmin && (
                         <>
                             <button
                                 className="btn btn-sm btn-outline-primary"
@@ -159,49 +189,44 @@ function TablaProductos({ esAdmin = false }) {
                             >
                                 <i className="bi bi-pencil-square"></i>
                             </button>
+
                             <button
                                 className="btn btn-sm btn-outline-danger"
-                                title="Eliminar"
+                                title="Desactivar"
                                 onClick={() => eliminarProducto(fila)}
                             >
                                 <i className="bi bi-trash"></i>
                             </button>
                         </>
-                    ) : (
-                        <button
-                            className="btn btn-sm btn-outline-dark"
-                            onClick={() => ajustarStock(fila)}
-                        >
-                            <i className="bi bi-box-seam me-1"></i> Ajustar stock
-                        </button>
                     )}
                 </div>
             ),
-            minWidth: esAdmin ? "120px" : "170px"
+            minWidth: "120px"
         }
     ]
 
     const texto = busqueda.toLowerCase()
+
     const productosFiltrados = productos.filter(producto =>
         producto.nombre.toLowerCase().includes(texto) ||
-        producto.tipo.toLowerCase().includes(texto) ||
-        estadoProducto(producto).toLowerCase().includes(texto)
+        producto.descripcion.toLowerCase().includes(texto) ||
+        producto.est_disponibilidad.toLowerCase().includes(texto)
     )
 
     return (
         <section className="bk-panel">
             <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
-                    <h2 className="mb-1">Inventario</h2>
+                    <h2 className="mb-1">Productos</h2>
                     <p className="text-secondary mb-0">
-                        {esAdmin
-                            ? "Administra bicicletas, accesorios y repuestos"
-                            : "Consulta el inventario y ajusta las unidades en stock"}
+                        Administra bicicletas, accesorios y repuestos
                     </p>
                 </div>
+
                 {esAdmin && (
                     <button className="btn-nuevo" onClick={() => abrirFormulario()}>
-                        <i className="bi bi-plus-circle me-2"></i>Nuevo producto
+                        <i className="bi bi-plus-circle me-2"></i>
+                        Nuevo producto
                     </button>
                 )}
             </div>
@@ -211,8 +236,9 @@ function TablaProductos({ esAdmin = false }) {
                     <h5 className="mb-3">
                         {productoEditando ? "Editar producto" : "Registrar producto"}
                     </h5>
+
                     <FormularioProducto
-                        key={productoEditando?.id ?? "nuevo"}
+                        key={productoEditando?.id_producto ?? "nuevo"}
                         producto={productoEditando}
                         guardar={guardarProducto}
                         cancelar={cerrarFormulario}
@@ -225,10 +251,11 @@ function TablaProductos({ esAdmin = false }) {
                     <span className="input-group-text">
                         <i className="bi bi-search" aria-hidden="true"></i>
                     </span>
+
                     <input
                         type="text"
                         className="form-control"
-                        placeholder="Buscar por nombre, tipo o estado"
+                        placeholder="Buscar por nombre, descripción o estado"
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
                     />
@@ -243,6 +270,8 @@ function TablaProductos({ esAdmin = false }) {
                 highlightOnHover
                 striped
                 responsive
+                progressPending={cargando}
+                progressComponent="Cargando productos..."
                 noDataComponent="No hay productos registrados"
             />
         </section>

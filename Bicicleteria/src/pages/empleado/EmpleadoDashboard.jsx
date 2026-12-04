@@ -1,21 +1,22 @@
+
 import { useState } from "react"
 import Sidebar from "../../components/Sidebar"
-import ResumenEmpleado from "../../components/ResumenEmpleado"
 import TablaOrdenes from "../../components/TablaOrdenes"
 import TablaProductos from "../../components/TablaProductos"
+import TablaServicios from "../../components/TablaServicio"
 import { obtenerEmpleadoPorId } from "../../utils/empleadosStorage"
 import "../admin/Dashboard.css"
 
-const opciones = ["Resumen", "Órdenes de taller", "Inventario"]
+const opciones = ["Servicios", "Inventario"]
 
 const subtitulos = {
-    Resumen: "Lo que necesitas atender hoy en el taller",
-    "Órdenes de taller": "Toma órdenes, avanza su estado y registra notas",
-    Inventario: "Consulta el stock y ajusta las unidades"
+    Servicios: "Consulta los servicios disponibles del taller",
+    // "Órdenes de taller": "Consulta y gestiona las órdenes del taller",
+    Inventario: "Consulta los productos y las unidades disponibles"
 }
 
 function EmpleadoDashboard({ empleadoId, onLogout }) {
-    const [seccion, setSeccion] = useState("Resumen")
+    const [seccion, setSeccion] = useState("Servicios")
     const [empleado] = useState(() => obtenerEmpleadoPorId(empleadoId))
 
     const nombre = empleado?.nombre ?? "Empleado"
@@ -35,31 +36,40 @@ function EmpleadoDashboard({ empleadoId, onLogout }) {
                 <header className="bk-header">
                     <div>
                         <p className="bk-eyebrow">PANEL DEL EMPLEADO</p>
-                        <h1>{seccion === "Resumen" ? `Hola, ${nombre.split(" ")[0]}` : seccion}</h1>
+                        <h1>{seccion}</h1>
                         <p className="bk-subtitle">{subtitulos[seccion]}</p>
                     </div>
+
                     <div className="bk-user">
                         <span className="bk-avatar">{iniciales}</span>
-                        <span>{nombre}<small>{empleado?.cargo ?? "Equipo Pedal Andino"}</small></span>
+                        <span>
+                            {nombre}
+                            <small>{empleado?.cargo ?? "Equipo Pedal Andino"}</small>
+                        </span>
                     </div>
                 </header>
 
-                {seccion === "Resumen" && (
-                    <ResumenEmpleado
-                        empleadoId={empleadoId}
-                        irAOrdenes={() => setSeccion("Órdenes de taller")}
-                    />
-                )}
-
-                {seccion === "Órdenes de taller" && (
+                {seccion === "Servicios" && (
                     <section className="bk-panel">
-                        <TablaOrdenes rol="empleado" usuarioId={empleadoId} />
+                        <TablaServicios esAdmin={false} />
                     </section>
                 )}
 
-                {seccion === "Inventario" && <TablaProductos />}
+                {/* {seccion === "Órdenes de taller" && (
+                    <section className="bk-panel">
+                        <TablaOrdenes rol="empleado" usuarioId={empleadoId} />
+                    </section>
+                )} */}
 
-                <footer className="bk-footer">Pedal Andino · Proyecto académico React</footer>
+                {seccion === "Inventario" && (
+                    <section className="bk-panel">
+                        <TablaProductos />
+                    </section>
+                )}
+
+                <footer className="bk-footer">
+                    Pedal Andino · Proyecto académico React
+                </footer>
             </main>
         </div>
     )

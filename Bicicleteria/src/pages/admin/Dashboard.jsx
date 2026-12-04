@@ -9,19 +9,32 @@ import { obtenerClientes, nombreCliente } from '../../utils/clientesStorage'
 import { obtenerEmpleados } from '../../utils/empleadosStorage'
 import { obtenerProductos, estadoProducto, formatearPrecio, STOCK_BAJO } from '../../utils/productosStorage'
 import { obtenerOrdenes, estadosOrden, claseEstado } from '../../utils/ordenesStorage'
+import TablaCategorias from '../../components/TablaCategorias'
+import TablaProveedores from '../../components/TablaProveedor'
+import TablaServicios from '../../components/TablaServicio';
 
-const secciones = ['Resumen', 'Inventario', 'Órdenes', 'Clientes', 'Empleados']
+const secciones = [
+    // 'Resumen',
+    'Productos',
+    'Categorías',
+    'Proveedores',
+    'Servicios',
+    'Clientes',
+    'Empleados'
+];
 
 const subtitulos = {
   Resumen: 'Resumen general de la operación de la bicicletería',
-  Inventario: 'Bicicletas, accesorios y repuestos disponibles',
-  Órdenes: 'Seguimiento de las órdenes del taller',
-  Clientes: 'Cuentas registradas en la tienda en línea',
+  Productos: 'Bicicletas, accesorios y repuestos disponibles',
+  Categorías: 'Organiza bicicletas, accesorios y repuestos por categorías',
+  Proveedores: 'Administra los proveedores de la bicicletería',
+  Servicios: 'Administra los servicios de la bicicletería',
+  Clientes: 'Administra la información de los clientes de la bicicletería',
   Empleados: 'Equipo con acceso al panel de trabajo'
 }
 
 function Dashboard({ onLogout }) {
-  const [seccion, setSeccion] = useState('Resumen')
+  const [seccion, setSeccion] = useState('Productos')
 
   const [ordenes] = useState(() => obtenerOrdenes())
   const [productos] = useState(() => obtenerProductos())
@@ -129,8 +142,8 @@ function Dashboard({ onLogout }) {
                 <section className="bk-panel">
                   <div className="bk-panel-header">
                     <div><h2>Alertas de stock</h2><p>Productos por reponer</p></div>
-                    <button type="button" className="btn btn-sm btn-outline-dark" onClick={() => setSeccion('Inventario')}>
-                      Inventario
+                    <button type="button" className="btn btn-sm btn-outline-dark" onClick={() => setSeccion('Productos')}>
+                      Productos
                     </button>
                   </div>
                   {stockBajo.length ? (
@@ -153,13 +166,11 @@ function Dashboard({ onLogout }) {
           </>
         )}
 
-        {seccion === 'Inventario' && <TablaProductos esAdmin />}
+        {seccion === 'Productos' && <TablaProductos esAdmin />}
+        {seccion === 'Categorías' && <TablaCategorias />}
+        {seccion === 'Proveedores' && <TablaProveedores />}
 
-        {seccion === 'Órdenes' && (
-          <section className="bk-panel">
-            <TablaOrdenes rol="admin" />
-          </section>
-        )}
+        {seccion === 'Servicios' && <TablaServicios />}
 
         {seccion === 'Clientes' && <TablaClientes />}
 

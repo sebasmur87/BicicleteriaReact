@@ -1,34 +1,25 @@
-import { useState } from "react"
+
 import Navbar from "../components/Navbar"
 import Slider from "../components/Slider";
-import Hero from "../components/Hero"
 import Catalogo from "../components/Catalogo"
 import RegistroBanner from "../components/RegistroBanner";
 import Servicios from "../components/Servicios"
-import Contacto from "../components/Contacto"
 import Footer from "../components/Footer"
-import LoginModal from "../components/LoginModal"
+import { useNavigate } from "react-router-dom";
 
-
-function Home({ onLogin }) {
-  const [mostrarLogin, setMostrarLogin] = useState(false)
+function Home() {
+  const navigate = useNavigate();
 
   return (
     <>
-      <Navbar abrirLogin={() => setMostrarLogin(true)} />
+      <Navbar />
       <Slider />
       {/* <Hero /> */}
       <Catalogo />
-      <RegistroBanner onRegistro={() => setMostrarLogin(true)} />
+      <RegistroBanner onRegistro={() => navigate("/registro")} />
       <Servicios />
       {/* <Contacto /> */}
       <Footer />
-
-      <LoginModal
-        mostrar={mostrarLogin}
-        cerrar={() => setMostrarLogin(false)}
-        onLogin={onLogin}
-      />
     </>
   )
 }
