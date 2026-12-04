@@ -2,10 +2,10 @@
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
--- Servidor: 127.0.0.1
--- Tiempo de generación: 04-12-2026 a las 04:45:08
--- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.2.12
+-- Host: 127.0.0.1
+-- Generation Time: Dec 04, 2026 at 10:29 AM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,13 +18,13 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Base de datos: `bicicleteria_sa`
+-- Database: `bicicleteria_sa`
 --
 
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `categoria`
+-- Table structure for table `categoria`
 --
 
 CREATE TABLE `categoria` (
@@ -35,7 +35,7 @@ CREATE TABLE `categoria` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Volcado de datos para la tabla `categoria`
+-- Dumping data for table `categoria`
 --
 
 INSERT INTO `categoria` (`id_categoria`, `nombre`, `descripcion`, `activo`) VALUES
@@ -46,7 +46,7 @@ INSERT INTO `categoria` (`id_categoria`, `nombre`, `descripcion`, `activo`) VALU
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `cliente`
+-- Table structure for table `cliente`
 --
 
 CREATE TABLE `cliente` (
@@ -56,27 +56,29 @@ CREATE TABLE `cliente` (
   `telefono` varchar(20) NOT NULL,
   `correo` varchar(150) NOT NULL,
   `direccion` varchar(200) NOT NULL,
+  `cargo` varchar(50) DEFAULT NULL,
   `password_hash` varchar(255) NOT NULL,
-  `rol_id` int(11) NOT NULL,
+  `rol_id` int(11) NOT NULL DEFAULT 3,
   `activo` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Volcado de datos para la tabla `cliente`
+-- Dumping data for table `cliente`
 --
 
-INSERT INTO `cliente` (`id`, `nombre`, `apellido`, `telefono`, `correo`, `direccion`, `password_hash`, `rol_id`, `activo`) VALUES
-(1, 'Luis', 'Martinez', '3001234567', 'prueba@bicicleteria.com', 'Bogota', '$argon2id$v=19$m=65536,t=3,p=4$uG/dMicMhndrSGQcnXCr3g$NozSjA6bkaOgJAANIXK0w5i8GSXRaL/qkdXWXKnGR5Q', 3, 1),
-(2, 'Gabriel', 'Perez', '3254568794', 'perez@bicicleteria.com', 'calle 22', '$argon2id$v=19$m=65536,t=3,p=4$5OH8QIGu92pa0vzHFU2avQ$dxW6fl2XsROr1PDvMdQ1oy0f8GRjMalui15O8JkFlVI', 3, 1),
-(3, 'Andres', 'Gomez', '3019876543', 'andres.admin@bicicleteria.com', 'Bogota', '$argon2id$v=19$m=65536,t=3,p=4$WG7awm+/W1UFnQ1Mz3Q//w$4dp3Q2mvku+Qxufg3jT03ylPBwy9PGfP6CiuLBLkvl8', 1, 1),
-(4, 'Daniel', 'Ramirez', '3024567890', 'daniel@bicicleteria.com', 'Bogota', '$argon2id$v=19$m=65536,t=3,p=4$fuG+lhjmysgHPPaXHOiK1g$z2Pz7CXknYjMccso65SA7PlUVmQwyP2WMI+nnqf+Jpc', 2, 1),
-(5, 'Kylian', 'Mbappes', '3215468798', 'kiki@gmail.com', 'Madrid, España', '$argon2id$v=19$m=65536,t=3,p=4$CltvgmM0HCz31AQWXY32cw$UA3rsXNY672GJ++ZUgDl6bBLChXsXITLA7P02/Y1Ab0', 3, 1),
-(6, 'Andres', 'Figo', '316479498', 'hotelpruebatest@gmail.com', 'Calle 22', '$argon2id$v=19$m=65536,t=3,p=4$WyVmAEmi3j2HD7Vyx5frLg$PKBOHQYmN0ygdtBNzX7W9v/FtiIlPA+xpENOjdtfY5M', 3, 0);
+INSERT INTO `cliente` (`id`, `nombre`, `apellido`, `telefono`, `correo`, `direccion`, `cargo`, `password_hash`, `rol_id`, `activo`) VALUES
+(1, 'Luis', 'Martinez', '3001234567', 'prueba@bicicleteria.com', 'Bogota', NULL, '$argon2id$v=19$m=65536,t=3,p=4$uG/dMicMhndrSGQcnXCr3g$NozSjA6bkaOgJAANIXK0w5i8GSXRaL/qkdXWXKnGR5Q', 3, 1),
+(2, 'Gabriel', 'Perez', '3254568794', 'perez@bicicleteria.com', 'calle 22', NULL, '$argon2id$v=19$m=65536,t=3,p=4$5OH8QIGu92pa0vzHFU2avQ$dxW6fl2XsROr1PDvMdQ1oy0f8GRjMalui15O8JkFlVI', 3, 1),
+(3, 'Andres', 'Gomez', '3019876543', 'andres.admin@bicicleteria.com', 'Bogota', NULL, '$argon2id$v=19$m=65536,t=3,p=4$WG7awm+/W1UFnQ1Mz3Q//w$4dp3Q2mvku+Qxufg3jT03ylPBwy9PGfP6CiuLBLkvl8', 1, 1),
+(4, 'Daniel', 'Ramirez', '3024567890', 'daniel@bicicleteria.com', 'Bogota', NULL, '$argon2id$v=19$m=65536,t=3,p=4$fuG+lhjmysgHPPaXHOiK1g$z2Pz7CXknYjMccso65SA7PlUVmQwyP2WMI+nnqf+Jpc', 2, 1),
+(5, 'Kylian', 'Mbappes', '3215468798', 'kiki@gmail.com', 'Madrid, España', NULL, '$argon2id$v=19$m=65536,t=3,p=4$CltvgmM0HCz31AQWXY32cw$UA3rsXNY672GJ++ZUgDl6bBLChXsXITLA7P02/Y1Ab0', 3, 1),
+(6, 'Andres', 'Figo', '316479498', 'hotelpruebatest@gmail.com', 'Calle 22', NULL, '$argon2id$v=19$m=65536,t=3,p=4$WyVmAEmi3j2HD7Vyx5frLg$PKBOHQYmN0ygdtBNzX7W9v/FtiIlPA+xpENOjdtfY5M', 3, 0),
+(7, 'anyi', 'melo', '3123589865', 'anyi@gmail.com', 'transversal', NULL, '$argon2id$v=19$m=65536,t=3,p=4$k9239o3pTdQ6Wl+99vfUTA$hkJCbX9C1XPaX1WAL6vJjKc82LfFa/m8BbrVFoM22uc', 3, 1);
 
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `producto`
+-- Table structure for table `producto`
 --
 
 CREATE TABLE `producto` (
@@ -93,7 +95,7 @@ CREATE TABLE `producto` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Volcado de datos para la tabla `producto`
+-- Dumping data for table `producto`
 --
 
 INSERT INTO `producto` (`id_producto`, `nombre`, `descripcion`, `precio`, `imagen`, `stock`, `est_disponibilidad`, `id_categoria`, `id_proveedor`, `activo`) VALUES
@@ -103,7 +105,7 @@ INSERT INTO `producto` (`id_producto`, `nombre`, `descripcion`, `precio`, `image
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `proveedor`
+-- Table structure for table `proveedor`
 --
 
 CREATE TABLE `proveedor` (
@@ -117,17 +119,17 @@ CREATE TABLE `proveedor` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Volcado de datos para la tabla `proveedor`
+-- Dumping data for table `proveedor`
 --
 
 INSERT INTO `proveedor` (`id_proveedor`, `nombre`, `telefono`, `correo`, `direccion`, `estado`, `activo`) VALUES
 (1, 'Proveedor Andino', '3001234567', 'andino@gmail.com', 'Bogota', 'Disponible', 1),
-(2, 'Distribuciones Bike', '3017654321', 'bike@gmail.com', 'Medellin', 'Disponible', 1);
+(2, 'Distribuciones Bike', '3017654328', 'bike@gmail.com', 'Medellin', 'Disponible', 1);
 
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `recuperacion_password`
+-- Table structure for table `recuperacion_password`
 --
 
 CREATE TABLE `recuperacion_password` (
@@ -139,7 +141,7 @@ CREATE TABLE `recuperacion_password` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Volcado de datos para la tabla `recuperacion_password`
+-- Dumping data for table `recuperacion_password`
 --
 
 INSERT INTO `recuperacion_password` (`id`, `cliente_id`, `token_hash`, `fecha_expiracion`, `utilizado`) VALUES
@@ -154,7 +156,7 @@ INSERT INTO `recuperacion_password` (`id`, `cliente_id`, `token_hash`, `fecha_ex
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `rol`
+-- Table structure for table `rol`
 --
 
 CREATE TABLE `rol` (
@@ -163,7 +165,7 @@ CREATE TABLE `rol` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Volcado de datos para la tabla `rol`
+-- Dumping data for table `rol`
 --
 
 INSERT INTO `rol` (`id`, `nombre`) VALUES
@@ -174,7 +176,7 @@ INSERT INTO `rol` (`id`, `nombre`) VALUES
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `servicio`
+-- Table structure for table `servicio`
 --
 
 CREATE TABLE `servicio` (
@@ -188,24 +190,24 @@ CREATE TABLE `servicio` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Volcado de datos para la tabla `servicio`
+-- Dumping data for table `servicio`
 --
 
 INSERT INTO `servicio` (`id_servicio`, `nombre`, `descripcion`, `precio`, `tiempo_estimado`, `estado`, `activo`) VALUES
 (1, 'Mantenimiento', 'Mantenimiento general a la bicicleta', 45000.00, '2 horas', 'Disponible', 1);
 
 --
--- Índices para tablas volcadas
+-- Indexes for dumped tables
 --
 
 --
--- Indices de la tabla `categoria`
+-- Indexes for table `categoria`
 --
 ALTER TABLE `categoria`
   ADD PRIMARY KEY (`id_categoria`);
 
 --
--- Indices de la tabla `cliente`
+-- Indexes for table `cliente`
 --
 ALTER TABLE `cliente`
   ADD PRIMARY KEY (`id`),
@@ -213,7 +215,7 @@ ALTER TABLE `cliente`
   ADD KEY `rol_id` (`rol_id`);
 
 --
--- Indices de la tabla `producto`
+-- Indexes for table `producto`
 --
 ALTER TABLE `producto`
   ADD PRIMARY KEY (`id_producto`),
@@ -221,96 +223,96 @@ ALTER TABLE `producto`
   ADD KEY `fk_producto_proveedor` (`id_proveedor`);
 
 --
--- Indices de la tabla `proveedor`
+-- Indexes for table `proveedor`
 --
 ALTER TABLE `proveedor`
   ADD PRIMARY KEY (`id_proveedor`);
 
 --
--- Indices de la tabla `recuperacion_password`
+-- Indexes for table `recuperacion_password`
 --
 ALTER TABLE `recuperacion_password`
   ADD PRIMARY KEY (`id`),
   ADD KEY `cliente_id` (`cliente_id`);
 
 --
--- Indices de la tabla `rol`
+-- Indexes for table `rol`
 --
 ALTER TABLE `rol`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `nombre` (`nombre`);
 
 --
--- Indices de la tabla `servicio`
+-- Indexes for table `servicio`
 --
 ALTER TABLE `servicio`
   ADD PRIMARY KEY (`id_servicio`);
 
 --
--- AUTO_INCREMENT de las tablas volcadas
+-- AUTO_INCREMENT for dumped tables
 --
 
 --
--- AUTO_INCREMENT de la tabla `categoria`
+-- AUTO_INCREMENT for table `categoria`
 --
 ALTER TABLE `categoria`
   MODIFY `id_categoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT de la tabla `cliente`
+-- AUTO_INCREMENT for table `cliente`
 --
 ALTER TABLE `cliente`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT de la tabla `producto`
+-- AUTO_INCREMENT for table `producto`
 --
 ALTER TABLE `producto`
   MODIFY `id_producto` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT de la tabla `proveedor`
+-- AUTO_INCREMENT for table `proveedor`
 --
 ALTER TABLE `proveedor`
   MODIFY `id_proveedor` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT de la tabla `recuperacion_password`
+-- AUTO_INCREMENT for table `recuperacion_password`
 --
 ALTER TABLE `recuperacion_password`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT de la tabla `rol`
+-- AUTO_INCREMENT for table `rol`
 --
 ALTER TABLE `rol`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT de la tabla `servicio`
+-- AUTO_INCREMENT for table `servicio`
 --
 ALTER TABLE `servicio`
   MODIFY `id_servicio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- Restricciones para tablas volcadas
+-- Constraints for dumped tables
 --
 
 --
--- Filtros para la tabla `cliente`
+-- Constraints for table `cliente`
 --
 ALTER TABLE `cliente`
   ADD CONSTRAINT `cliente_ibfk_1` FOREIGN KEY (`rol_id`) REFERENCES `rol` (`id`);
 
 --
--- Filtros para la tabla `producto`
+-- Constraints for table `producto`
 --
 ALTER TABLE `producto`
   ADD CONSTRAINT `fk_producto_categoria` FOREIGN KEY (`id_categoria`) REFERENCES `categoria` (`id_categoria`),
   ADD CONSTRAINT `fk_producto_proveedor` FOREIGN KEY (`id_proveedor`) REFERENCES `proveedor` (`id_proveedor`);
 
 --
--- Filtros para la tabla `recuperacion_password`
+-- Constraints for table `recuperacion_password`
 --
 ALTER TABLE `recuperacion_password`
   ADD CONSTRAINT `recuperacion_password_ibfk_1` FOREIGN KEY (`cliente_id`) REFERENCES `cliente` (`id`) ON DELETE CASCADE;
