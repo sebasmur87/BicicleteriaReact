@@ -1,8 +1,8 @@
 
 import { useNavigate } from "react-router-dom";
-import './Navbar.css'
+import "./Navbar.css";
 
-function Navbar() {
+function Navbar({ sesion, onLogout }) {
     const navigate = useNavigate();
 
     return (
@@ -25,23 +25,40 @@ function Navbar() {
 
                 <div className="collapse navbar-collapse" id="menu">
                     <ul className="navbar-nav ms-auto">
-                        <li className="nav-item"><a href="#inicio" className="nav-link">Inicio</a></li>
-                        <li className="nav-item"><a href="#catalogo" className="nav-link">Catálogo</a></li>
-                        <li className="nav-item"><a href="#taller" className="nav-link">Taller</a></li>
-                        <li className="nav-item"><a href="#contacto" className="nav-link">Contacto</a></li>
+                        <li className="nav-item">
+                            <a href="#inicio" className="nav-link">Inicio</a>
+                        </li>
+
+                        <li className="nav-item">
+                            <a href="#catalogo" className="nav-link">Catálogo</a>
+                        </li>
+
+                        <li className="nav-item">
+                            <a href="#taller" className="nav-link">Taller</a>
+                        </li>
+
+                        <li className="nav-item">
+                            <a href="#contacto" className="nav-link">Contacto</a>
+                        </li>
                     </ul>
 
                     <button
                         type="button"
                         className="btn ms-lg-3 btn-ingresar"
-                        onClick={() => navigate("/login")}
+                        onClick={() => {
+                            if (sesion) {
+                                onLogout();
+                            } else {
+                                navigate("/login");
+                            }
+                        }}
                     >
-                        Iniciar sesión
+                        {sesion ? "Cerrar sesión" : "Iniciar sesión"}
                     </button>
                 </div>
             </div>
         </nav>
-    )
+    );
 }
 
-export default Navbar
+export default Navbar;

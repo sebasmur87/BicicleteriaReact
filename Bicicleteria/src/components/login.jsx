@@ -12,7 +12,7 @@ import Footer from "../components/Footer";
 const COLOR_BOTON = "#ff6a1a";
 const COLOR_OSCURO = "#1b2430";
 
-function Login({ onLogin }) {
+function Login({ onLogin, sesion, onLogout }) {
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
   const [procesando, setProcesando] = useState(false);
@@ -125,7 +125,10 @@ function Login({ onLogin }) {
     >
 
       {/* Navbar */}
-      <Navbar />
+      <Navbar
+          sesion={sesion}
+          onLogout={onLogout}
+      />
 
       {/* Contenido principal */}
       <main className="flex-grow-1 d-flex align-items-center justify-content-center py-5">

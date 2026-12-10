@@ -11,6 +11,12 @@ const categoriasRoutes = require('./categorias/categorias.routes');
 const proveedoresRoutes = require('./proveedores/proveedores.routes');
 const clientesRoutes = require('./clientes/clientes.routes');
 const serviciosRoutes = require('./servicios/servicios.routes');
+const empleadosRoutes = require('./empleados/empleados.routes');
+const ordenesRoutes = require('./ordenes/ordenes.routes');
+const ventasRoutes = require('./ventas/ventas.routes');
+const detalleVentaRoutes = require('./detalle_venta/detalleVenta.routes');
+
+
 
 
 const app = express();
@@ -30,9 +36,10 @@ app.use('/api/categorias', categoriasRoutes);
 app.use('/api/proveedores', proveedoresRoutes);
 app.use('/api/clientes', clientesRoutes);
 app.use('/api/servicios', serviciosRoutes);
-
-
-
+app.use('/api/empleados', empleadosRoutes);
+app.use('/api/ordenes', ordenesRoutes);
+app.use('/api/ventas', ventasRoutes);
+app.use('/api/detalle-venta', detalleVentaRoutes);
 
 
 app.get("/api", (req, res) => {

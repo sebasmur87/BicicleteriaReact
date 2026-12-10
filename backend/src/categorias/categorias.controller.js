@@ -35,6 +35,7 @@ function validarDatos(req, res) {
     return resultado.data;
 }
 
+// Listar categorías activas
 async function listar(req, res, next) {
     try {
         res.json({
@@ -45,6 +46,18 @@ async function listar(req, res, next) {
     }
 }
 
+// Listar todas las categorías para el administrador
+async function listarAdministracion(req, res, next) {
+    try {
+        res.json({
+            categorias: await repository.listarAdministracion()
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+// Consultar categoría activa por ID
 async function obtener(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -54,7 +67,7 @@ async function obtener(req, res, next) {
 
         if (!categoria) {
             return res.status(404).json({
-                mensaje: 'Categoría no encontrada'
+                mensaje: 'Categoría no encontrada o inactiva'
             });
         }
 
@@ -64,20 +77,24 @@ async function obtener(req, res, next) {
     }
 }
 
+// Crear categoría
 async function crear(req, res, next) {
     const datos = validarDatos(req, res);
     if (!datos) return;
 
     try {
+        const categoria = await repository.crear(datos);
+
         res.status(201).json({
-            mensaje: 'Categoría registrada',
-            categoria: await repository.crear(datos)
+            mensaje: 'Categoría registrada correctamente',
+            categoria
         });
     } catch (error) {
         next(error);
     }
 }
 
+// Actualizar categoría
 async function actualizar(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -90,12 +107,12 @@ async function actualizar(req, res, next) {
 
         if (!categoria) {
             return res.status(404).json({
-                mensaje: 'Categoría no encontrada'
+                mensaje: 'Categoría no encontrada o inactiva'
             });
         }
 
         res.json({
-            mensaje: 'Categoría actualizada',
+            mensaje: 'Categoría actualizada correctamente',
             categoria
         });
     } catch (error) {
@@ -103,6 +120,7 @@ async function actualizar(req, res, next) {
     }
 }
 
+// Desactivar categoría
 async function desactivar(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -112,12 +130,34 @@ async function desactivar(req, res, next) {
 
         if (!desactivada) {
             return res.status(404).json({
-                mensaje: 'Categoría no encontrada'
+                mensaje: 'Categoría no encontrada o ya está inactiva'
             });
         }
 
         res.json({
-            mensaje: 'Categoría desactivada'
+            mensaje: 'Categoría desactivada correctamente'
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+// Reactivar categoría
+async function reactivar(req, res, next) {
+    const id = validarId(req, res);
+    if (id === null) return;
+
+    try {
+        const reactivada = await repository.reactivar(id);
+
+        if (!reactivada) {
+            return res.status(404).json({
+                mensaje: 'Categoría no encontrada o ya está activa'
+            });
+        }
+
+        res.json({
+            mensaje: 'Categoría reactivada correctamente'
         });
     } catch (error) {
         next(error);
@@ -126,8 +166,10 @@ async function desactivar(req, res, next) {
 
 module.exports = {
     listar,
+    listarAdministracion,
     obtener,
     crear,
     actualizar,
-    desactivar
+    desactivar,
+    reactivar
 };

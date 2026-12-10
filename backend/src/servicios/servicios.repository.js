@@ -1,9 +1,11 @@
+
 const pool = require('../config/db');
 
+// Listar servicios activos
 async function listar() {
     const [filas] = await pool.execute(
         `SELECT id_servicio, nombre, descripcion, precio,
-                tiempo_estimado, estado
+                tiempo_estimado, estado, activo
          FROM servicio
          WHERE activo = 1
          ORDER BY id_servicio DESC`
@@ -12,10 +14,23 @@ async function listar() {
     return filas;
 }
 
+// Listar todos los servicios para el administrador
+async function listarAdministracion() {
+    const [filas] = await pool.execute(
+        `SELECT id_servicio, nombre, descripcion, precio,
+                tiempo_estimado, estado, activo
+         FROM servicio
+         ORDER BY id_servicio DESC`
+    );
+
+    return filas;
+}
+
+// Buscar un servicio activo por ID
 async function buscarPorId(id) {
     const [filas] = await pool.execute(
         `SELECT id_servicio, nombre, descripcion, precio,
-                tiempo_estimado, estado
+                tiempo_estimado, estado, activo
          FROM servicio
          WHERE id_servicio = ? AND activo = 1`,
         [id]
@@ -24,6 +39,7 @@ async function buscarPorId(id) {
     return filas[0] || null;
 }
 
+// Registrar servicio
 async function crear(datos) {
     const [resultado] = await pool.execute(
         `INSERT INTO servicio
@@ -41,6 +57,7 @@ async function crear(datos) {
     return buscarPorId(resultado.insertId);
 }
 
+// Actualizar servicio activo
 async function actualizar(id, datos) {
     await pool.execute(
         `UPDATE servicio SET
@@ -60,10 +77,24 @@ async function actualizar(id, datos) {
     return buscarPorId(id);
 }
 
+// Desactivar servicio sin eliminarlo
 async function desactivar(id) {
     const [resultado] = await pool.execute(
-        `UPDATE servicio SET activo = 0
+        `UPDATE servicio
+         SET activo = 0
          WHERE id_servicio = ? AND activo = 1`,
+        [id]
+    );
+
+    return resultado.affectedRows > 0;
+}
+
+// Reactivar servicio
+async function reactivar(id) {
+    const [resultado] = await pool.execute(
+        `UPDATE servicio
+         SET activo = 1
+         WHERE id_servicio = ? AND activo = 0`,
         [id]
     );
 
@@ -72,8 +103,10 @@ async function desactivar(id) {
 
 module.exports = {
     listar,
+    listarAdministracion,
     buscarPorId,
     crear,
     actualizar,
-    desactivar
+    desactivar,
+    reactivar
 };

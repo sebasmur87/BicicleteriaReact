@@ -4,10 +4,11 @@ import Swal from "sweetalert2";
 import DataTable from "react-data-table-component";
 import FormularioProveedor from "./FormularioProveedor";
 import {
-    listarProveedoresAPI,
+    listarProveedoresAdministracionAPI,
     crearProveedorAPI,
     actualizarProveedorAPI,
-    desactivarProveedorAPI
+    desactivarProveedorAPI,
+    reactivarProveedorAPI
 } from "../services/proveedores.Service";
 import { opcionesPaginacion } from "../utils/tablaConfig";
 
@@ -20,11 +21,11 @@ function TablaProveedores() {
     const [busqueda, setBusqueda] = useState("");
     const [cargando, setCargando] = useState(true);
 
-    // Cargar proveedores desde el backend
+    // Cargar todos los proveedores desde MariaDB
     useEffect(() => {
         const cargarProveedores = async () => {
             try {
-                const datos = await listarProveedoresAPI();
+                const datos = await listarProveedoresAdministracionAPI();
                 setProveedores(datos);
             } catch (error) {
                 Swal.fire("Error", error.message, "error");
@@ -72,7 +73,10 @@ function TablaProveedores() {
             } else {
                 const nuevoProveedor = await crearProveedorAPI(datos);
 
-                setProveedores(actuales => [nuevoProveedor, ...actuales]);
+                setProveedores(actuales => [
+                    nuevoProveedor,
+                    ...actuales
+                ]);
 
                 Swal.fire({
                     title: "Proveedor registrado",
@@ -88,11 +92,11 @@ function TablaProveedores() {
         }
     };
 
-    // Desactivar proveedor
+    // Desactivar proveedor sin eliminarlo de la tabla
     const eliminarProveedor = (proveedor) => {
         Swal.fire({
             title: "¿Desactivar proveedor?",
-            text: `Se quitará «${proveedor.nombre}» de los proveedores disponibles`,
+            text: `Se desactivará «${proveedor.nombre}»`,
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Sí, desactivar",
@@ -104,13 +108,52 @@ function TablaProveedores() {
                     await desactivarProveedorAPI(proveedor.id_proveedor);
 
                     setProveedores(actuales =>
-                        actuales.filter(item =>
-                            item.id_proveedor !== proveedor.id_proveedor
+                        actuales.map(item =>
+                            item.id_proveedor === proveedor.id_proveedor
+                                ? { ...item, activo: 0 }
+                                : item
                         )
                     );
 
                     Swal.fire({
                         title: "Proveedor desactivado",
+                        icon: "success",
+                        confirmButtonColor: COLOR
+                    });
+                } catch (error) {
+                    Swal.fire("Error", error.message, "error");
+                }
+            }
+        });
+    };
+
+    // Reactivar proveedor
+    const activarProveedor = (proveedor) => {
+        Swal.fire({
+            title: "¿Reactivar proveedor?",
+            text: `Se volverá a habilitar «${proveedor.nombre}»`,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Sí, reactivar",
+            cancelButtonText: "Cancelar",
+            confirmButtonColor: COLOR
+        }).then(async (resultado) => {
+            if (resultado.isConfirmed) {
+                try {
+                    const proveedorReactivado = await reactivarProveedorAPI(
+                        proveedor.id_proveedor
+                    );
+
+                    setProveedores(actuales =>
+                        actuales.map(item =>
+                            item.id_proveedor === proveedor.id_proveedor
+                                ? proveedorReactivado
+                                : item
+                        )
+                    );
+
+                    Swal.fire({
+                        title: "Proveedor reactivado",
                         icon: "success",
                         confirmButtonColor: COLOR
                     });
@@ -151,7 +194,7 @@ function TablaProveedores() {
             sortable: true
         },
         {
-            name: "Estado",
+            name: "Disponibilidad",
             selector: fila => fila.estado,
             sortable: true,
             cell: fila => {
@@ -167,26 +210,56 @@ function TablaProveedores() {
             }
         },
         {
-            name: "Acciones",
-            cell: fila => (
-                <div className="d-flex gap-2">
-                    <button
-                        className="btn btn-sm btn-outline-primary"
-                        title="Editar"
-                        onClick={() => abrirFormulario(fila)}
-                    >
-                        <i className="bi bi-pencil-square"></i>
-                    </button>
+            name: "Registro",
+            selector: fila => Number(fila.activo),
+            sortable: true,
+            cell: fila => {
+                const activo = Number(fila.activo) === 1;
 
-                    <button
-                        className="btn btn-sm btn-outline-danger"
-                        title="Desactivar"
-                        onClick={() => eliminarProveedor(fila)}
-                    >
-                        <i className="bi bi-trash"></i>
-                    </button>
-                </div>
-            ),
+                return (
+                    <span className={`bk-status ${activo ? "lista" : "cancelada"}`}>
+                        {activo ? "Activo" : "Inactivo"}
+                    </span>
+                );
+            }
+        },
+        {
+            name: "Acciones",
+            cell: fila => {
+                const activo = Number(fila.activo) === 1;
+
+                return (
+                    <div className="d-flex gap-2">
+                        {activo ? (
+                            <>
+                                <button
+                                    className="btn btn-sm btn-outline-primary"
+                                    title="Editar"
+                                    onClick={() => abrirFormulario(fila)}
+                                >
+                                    <i className="bi bi-pencil-square"></i>
+                                </button>
+
+                                <button
+                                    className="btn btn-sm btn-outline-danger"
+                                    title="Desactivar"
+                                    onClick={() => eliminarProveedor(fila)}
+                                >
+                                    <i className="bi bi-trash"></i>
+                                </button>
+                            </>
+                        ) : (
+                            <button
+                                className="btn btn-sm btn-outline-success"
+                                title="Reactivar"
+                                onClick={() => activarProveedor(fila)}
+                            >
+                                <i className="bi bi-arrow-counterclockwise"></i>
+                            </button>
+                        )}
+                    </div>
+                );
+            },
             minWidth: "120px"
         }
     ];
@@ -194,11 +267,12 @@ function TablaProveedores() {
     const texto = busqueda.toLowerCase();
 
     const proveedoresFiltrados = proveedores.filter(proveedor =>
-        proveedor.nombre.toLowerCase().includes(texto) ||
-        proveedor.telefono.toLowerCase().includes(texto) ||
-        proveedor.correo.toLowerCase().includes(texto) ||
-        proveedor.direccion.toLowerCase().includes(texto) ||
-        proveedor.estado.toLowerCase().includes(texto)
+        String(proveedor.nombre || "").toLowerCase().includes(texto) ||
+        String(proveedor.telefono || "").toLowerCase().includes(texto) ||
+        String(proveedor.correo || "").toLowerCase().includes(texto) ||
+        String(proveedor.direccion || "").toLowerCase().includes(texto) ||
+        String(proveedor.estado || "").toLowerCase().includes(texto) ||
+        (Number(proveedor.activo) === 1 ? "activo" : "inactivo").includes(texto)
     );
 
     return (
@@ -223,7 +297,9 @@ function TablaProveedores() {
             {mostrarFormulario && (
                 <div className="card p-4 mb-4">
                     <h5 className="mb-3">
-                        {proveedorEditando ? "Editar proveedor" : "Registrar proveedor"}
+                        {proveedorEditando
+                            ? "Editar proveedor"
+                            : "Registrar proveedor"}
                     </h5>
 
                     <FormularioProveedor

@@ -1,3 +1,4 @@
+
 const { z } = require('zod');
 const repository = require('./clientes.repository');
 
@@ -9,6 +10,7 @@ const schema = z.object({
     direccion: z.string().trim().min(3).max(200)
 }).strict();
 
+// Validar ID recibido
 function validarId(req, res) {
     const id = Number(req.params.id);
 
@@ -16,12 +18,14 @@ function validarId(req, res) {
         res.status(400).json({
             mensaje: 'ID inválido'
         });
+
         return null;
     }
 
     return id;
 }
 
+// Validar datos del cliente
 function validarDatos(req, res) {
     const resultado = schema.safeParse(req.body);
 
@@ -30,12 +34,14 @@ function validarDatos(req, res) {
             mensaje: 'Datos del cliente inválidos',
             errores: z.flattenError(resultado.error).fieldErrors
         });
+
         return null;
     }
 
     return resultado.data;
 }
 
+// Listar clientes activos
 async function listar(req, res, next) {
     try {
         res.json({
@@ -46,6 +52,18 @@ async function listar(req, res, next) {
     }
 }
 
+// Listar todos los clientes para administración
+async function listarAdministracion(req, res, next) {
+    try {
+        res.json({
+            clientes: await repository.listarAdministracion()
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+// Consultar cliente por ID
 async function obtener(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -65,6 +83,7 @@ async function obtener(req, res, next) {
     }
 }
 
+// Actualizar cliente
 async function actualizar(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -77,12 +96,12 @@ async function actualizar(req, res, next) {
 
         if (!cliente) {
             return res.status(404).json({
-                mensaje: 'Cliente no encontrado'
+                mensaje: 'Cliente no encontrado o desactivado'
             });
         }
 
         res.json({
-            mensaje: 'Cliente actualizado',
+            mensaje: 'Cliente actualizado correctamente',
             cliente
         });
     } catch (error) {
@@ -96,6 +115,7 @@ async function actualizar(req, res, next) {
     }
 }
 
+// Desactivar cliente
 async function desactivar(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -105,12 +125,37 @@ async function desactivar(req, res, next) {
 
         if (!desactivado) {
             return res.status(404).json({
-                mensaje: 'Cliente no encontrado'
+                mensaje: 'Cliente no encontrado o ya desactivado'
             });
         }
 
         res.json({
-            mensaje: 'Cliente desactivado'
+            mensaje: 'Cliente desactivado correctamente'
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+// Reactivar cliente
+async function reactivar(req, res, next) {
+    const id = validarId(req, res);
+    if (id === null) return;
+
+    try {
+        const reactivado = await repository.reactivar(id);
+
+        if (!reactivado) {
+            return res.status(404).json({
+                mensaje: 'Cliente no encontrado o ya activo'
+            });
+        }
+
+        const cliente = await repository.buscarPorId(id);
+
+        res.json({
+            mensaje: 'Cliente reactivado correctamente',
+            cliente
         });
     } catch (error) {
         next(error);
@@ -119,7 +164,9 @@ async function desactivar(req, res, next) {
 
 module.exports = {
     listar,
+    listarAdministracion,
     obtener,
     actualizar,
-    desactivar
+    desactivar,
+    reactivar
 };

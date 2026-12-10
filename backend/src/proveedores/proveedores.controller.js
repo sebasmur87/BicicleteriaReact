@@ -39,6 +39,7 @@ function validarDatos(req, res) {
     return resultado.data;
 }
 
+// Listar proveedores activos
 async function listar(req, res, next) {
     try {
         res.json({
@@ -49,6 +50,18 @@ async function listar(req, res, next) {
     }
 }
 
+// Listar todos para la tabla administrativa
+async function listarAdministracion(req, res, next) {
+    try {
+        res.json({
+            proveedores: await repository.listarAdministracion()
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+// Obtener proveedor por ID
 async function obtener(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -68,6 +81,7 @@ async function obtener(req, res, next) {
     }
 }
 
+// Crear proveedor
 async function crear(req, res, next) {
     const datos = validarDatos(req, res);
     if (!datos) return;
@@ -82,6 +96,7 @@ async function crear(req, res, next) {
     }
 }
 
+// Actualizar proveedor
 async function actualizar(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -94,7 +109,7 @@ async function actualizar(req, res, next) {
 
         if (!proveedor) {
             return res.status(404).json({
-                mensaje: 'Proveedor no encontrado'
+                mensaje: 'Proveedor no encontrado o desactivado'
             });
         }
 
@@ -107,6 +122,7 @@ async function actualizar(req, res, next) {
     }
 }
 
+// Desactivar proveedor
 async function desactivar(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -116,7 +132,7 @@ async function desactivar(req, res, next) {
 
         if (!desactivado) {
             return res.status(404).json({
-                mensaje: 'Proveedor no encontrado'
+                mensaje: 'Proveedor no encontrado o ya desactivado'
             });
         }
 
@@ -128,10 +144,37 @@ async function desactivar(req, res, next) {
     }
 }
 
+// Reactivar proveedor
+async function reactivar(req, res, next) {
+    const id = validarId(req, res);
+    if (id === null) return;
+
+    try {
+        const reactivado = await repository.reactivar(id);
+
+        if (!reactivado) {
+            return res.status(404).json({
+                mensaje: 'Proveedor no encontrado o ya activo'
+            });
+        }
+
+        const proveedor = await repository.buscarPorId(id);
+
+        res.json({
+            mensaje: 'Proveedor reactivado',
+            proveedor
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
 module.exports = {
     listar,
+    listarAdministracion,
     obtener,
     crear,
     actualizar,
-    desactivar
+    desactivar,
+    reactivar
 };

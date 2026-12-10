@@ -1,3 +1,4 @@
+
 const { z } = require('zod');
 const repository = require('./servicios.repository');
 
@@ -9,6 +10,7 @@ const schema = z.object({
     estado: z.enum(['Disponible', 'No Disponible'])
 }).strict();
 
+// Validar ID
 function validarId(req, res) {
     const id = Number(req.params.id);
 
@@ -16,12 +18,14 @@ function validarId(req, res) {
         res.status(400).json({
             mensaje: 'ID inválido'
         });
+
         return null;
     }
 
     return id;
 }
 
+// Validar datos del servicio
 function validarDatos(req, res) {
     const resultado = schema.safeParse(req.body);
 
@@ -30,12 +34,14 @@ function validarDatos(req, res) {
             mensaje: 'Datos del servicio inválidos',
             errores: z.flattenError(resultado.error).fieldErrors
         });
+
         return null;
     }
 
     return resultado.data;
 }
 
+// Listar servicios activos
 async function listar(req, res, next) {
     try {
         res.json({
@@ -46,6 +52,18 @@ async function listar(req, res, next) {
     }
 }
 
+// Listar todos los servicios para administración
+async function listarAdministracion(req, res, next) {
+    try {
+        res.json({
+            servicios: await repository.listarAdministracion()
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+// Consultar servicio por ID
 async function obtener(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -65,6 +83,7 @@ async function obtener(req, res, next) {
     }
 }
 
+// Crear servicio
 async function crear(req, res, next) {
     const datos = validarDatos(req, res);
     if (!datos) return;
@@ -79,6 +98,7 @@ async function crear(req, res, next) {
     }
 }
 
+// Actualizar servicio
 async function actualizar(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -91,7 +111,7 @@ async function actualizar(req, res, next) {
 
         if (!servicio) {
             return res.status(404).json({
-                mensaje: 'Servicio no encontrado'
+                mensaje: 'Servicio no encontrado o desactivado'
             });
         }
 
@@ -104,6 +124,7 @@ async function actualizar(req, res, next) {
     }
 }
 
+// Desactivar servicio
 async function desactivar(req, res, next) {
     const id = validarId(req, res);
     if (id === null) return;
@@ -113,7 +134,7 @@ async function desactivar(req, res, next) {
 
         if (!desactivado) {
             return res.status(404).json({
-                mensaje: 'Servicio no encontrado'
+                mensaje: 'Servicio no encontrado o ya desactivado'
             });
         }
 
@@ -125,10 +146,37 @@ async function desactivar(req, res, next) {
     }
 }
 
+// Reactivar servicio
+async function reactivar(req, res, next) {
+    const id = validarId(req, res);
+    if (id === null) return;
+
+    try {
+        const reactivado = await repository.reactivar(id);
+
+        if (!reactivado) {
+            return res.status(404).json({
+                mensaje: 'Servicio no encontrado o ya activo'
+            });
+        }
+
+        const servicio = await repository.buscarPorId(id);
+
+        res.json({
+            mensaje: 'Servicio reactivado',
+            servicio
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
 module.exports = {
     listar,
+    listarAdministracion,
     obtener,
     crear,
     actualizar,
-    desactivar
+    desactivar,
+    reactivar
 };

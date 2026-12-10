@@ -6,7 +6,7 @@ const controller = require('./productos.controller');
 
 const router = express.Router();
 
-// Consultar productos: administrador y empleado
+// Consultar productos activos: administrador y empleado
 router.get(
     '/',
     verificarToken,
@@ -14,6 +14,17 @@ router.get(
     controller.listar
 );
 
+// Consultar activos e inactivos: solamente administrador
+router.get(
+    '/administracion',
+    verificarToken,
+    autorizarRoles('administrador'),
+    controller.listarAdministracion
+);
+// Consultar catálogo público sin iniciar sesión
+router.get('/catalogo', controller.listarCatalogo);
+
+// Consultar producto por ID
 router.get(
     '/:id',
     verificarToken,
@@ -21,7 +32,7 @@ router.get(
     controller.obtener
 );
 
-// Administrar productos: solamente administrador
+// Registrar producto
 router.post(
     '/',
     verificarToken,
@@ -29,6 +40,7 @@ router.post(
     controller.crear
 );
 
+// Actualizar producto
 router.put(
     '/:id',
     verificarToken,
@@ -36,11 +48,20 @@ router.put(
     controller.actualizar
 );
 
+// Desactivar producto
 router.delete(
     '/:id',
     verificarToken,
     autorizarRoles('administrador'),
     controller.desactivar
+);
+
+// Reactivar producto
+router.patch(
+    '/:id/reactivar',
+    verificarToken,
+    autorizarRoles('administrador'),
+    controller.reactivar
 );
 
 module.exports = router;
